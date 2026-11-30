@@ -4,6 +4,10 @@
 
 It is designed for maintainers who already have release asset metadata and want a deterministic packaging draft without granting network or publish access.
 
+## Requirements
+
+Tapship requires Node.js 20 or newer (including supported even-numbered LTS releases and current releases). CI runs the release checks on Node.js 20, 22, 24, and 25; this matrix is a compatibility smoke test, not a promise that every intervening version is actively tested.
+
 ## What it does
 
 - reads release metadata from a local JSON fixture
