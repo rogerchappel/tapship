@@ -44,6 +44,16 @@ test('validateRelease rejects invalid schema version', () => {
   assert.match(validation.errors.join('\n'), /schemaVersion/);
 });
 
+test('validateRelease reports a missing normalized repo without throwing', () => {
+  const release = normalizeRelease(fixture);
+  delete release.repo;
+
+  const validation = validateRelease(release, 'all');
+
+  assert.equal(validation.ok, false);
+  assert.match(validation.errors.join('\n'), /repo\.owner and repo\.name are required/);
+});
+
 test('validateRelease rejects a non-string release tag with a clear diagnostic', () => {
   const release = normalizeRelease(fixture);
   release.release.tagName = 123;

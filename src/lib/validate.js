@@ -92,7 +92,7 @@ export function validateRelease(release, requestedType = 'all') {
       errors.push('schemaVersion must be 1');
     }
   }
-  if (typeof release.repo.owner !== 'string' || release.repo.owner.length === 0 || typeof release.repo.name !== 'string' || release.repo.name.length === 0) {
+  if (!isObject(release.repo) || typeof release.repo.owner !== 'string' || release.repo.owner.length === 0 || typeof release.repo.name !== 'string' || release.repo.name.length === 0) {
     errors.push('repo.owner and repo.name are required and must be non-empty strings');
   }
   if (!release.release.tagName || !SEMVER.test(release.release.tagName)) {
@@ -115,7 +115,7 @@ export function validateRelease(release, requestedType = 'all') {
 
   if (formulaAssets[0]) {
     const formula = formulaAssets[0];
-    const expected = `${release.repo.name}-${release.release.tagName}`;
+    const expected = `${release.repo?.name ?? ''}-${release.release?.tagName ?? ''}`;
     if (!formula.name.startsWith(expected)) warnings.push(`formula asset should start with '${expected}'`);
     if (!/(darwin|macos)/.test(formula.name)) warnings.push('formula asset should name a macOS platform');
     if (formula.binary !== undefined && (typeof formula.binary !== 'string' || formula.binary.length === 0)) {
@@ -125,7 +125,7 @@ export function validateRelease(release, requestedType = 'all') {
 
   if (caskAssets[0]) {
     const cask = caskAssets[0];
-    if (!cask.name.startsWith(`${release.repo.name}-${release.release.tagName}`)) warnings.push('cask asset should start with repo-version naming');
+    if (!cask.name.startsWith(`${release.repo?.name ?? ''}-${release.release?.tagName ?? ''}`)) warnings.push('cask asset should start with repo-version naming');
     if (!cask.app && !cask.pkg && !cask.binary) warnings.push('cask asset should declare app, pkg, or binary payload');
   }
 
