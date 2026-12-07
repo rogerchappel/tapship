@@ -13,6 +13,7 @@
   "files": [
     "bin",
     "src",
+    "scripts/package-smoke.mjs",
     "docs",
     "fixtures",
     "README.md",
