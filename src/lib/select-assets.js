@@ -10,10 +10,11 @@ function scoreAsset(asset) {
     || (!asset.platform && (hasFilenameToken(asset.name, 'macos') || hasFilenameToken(asset.name, 'darwin')));
   if (macOS) score += 2;
   if (asset.kind === 'formula' || asset.kind === 'cask') score += 1;
-  if (asset.name.includes('.tar.gz')) score += 1;
+  if (typeof asset.name === 'string' && asset.name.includes('.tar.gz')) score += 1;
   return score;
 }
 
 export function pickPrimaryAsset(assets) {
-  return [...assets].sort((left, right) => scoreAsset(right) - scoreAsset(left) || left.name.localeCompare(right.name))[0] ?? null;
+  return [...assets].sort((left, right) => scoreAsset(right) - scoreAsset(left)
+    || String(left.name ?? '').localeCompare(String(right.name ?? '')))[0] ?? null;
 }

@@ -37,3 +37,13 @@ test('pickPrimaryAsset infers macOS universal archives without overriding explic
   ]);
   assert.equal(picked.name, 'tapship-darwin-universal.zip');
 });
+
+test('pickPrimaryAsset safely ranks missing and non-string names', () => {
+  const unnamed = { arch: 'arm64', platform: 'darwin' };
+  const numericName = { name: 42, arch: 'x64', platform: 'linux' };
+  const named = { name: 'tapship-darwin-arm64.tar.gz', arch: 'arm64', platform: 'darwin' };
+
+  assert.equal(pickPrimaryAsset([unnamed, numericName, named]), named);
+  assert.equal(pickPrimaryAsset([numericName, unnamed]), unnamed);
+  assert.equal(pickPrimaryAsset([]), null);
+});
