@@ -4,8 +4,8 @@ function hasFilenameToken(name, token) {
 
 function scoreAsset(asset) {
   let score = 0;
+  if (asset.arch === 'universal' || (!asset.arch && hasFilenameToken(asset.name, 'universal'))) score += 5;
   if (asset.arch === 'arm64' || (!asset.arch && hasFilenameToken(asset.name, 'arm64'))) score += 3;
-  if (asset.arch === 'universal' || (!asset.arch && hasFilenameToken(asset.name, 'universal'))) score += 2;
   const macOS = asset.platform === 'macos' || asset.platform === 'darwin'
     || (!asset.platform && (hasFilenameToken(asset.name, 'macos') || hasFilenameToken(asset.name, 'darwin')));
   if (macOS) score += 2;
