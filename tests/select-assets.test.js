@@ -2,10 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pickPrimaryAsset } from '../src/lib/select-assets.js';
 
-test('pickPrimaryAsset prefers arm64 darwin archives', () => {
+test('pickPrimaryAsset prefers universal macOS archives over arm64-only archives', () => {
+  const universal = { name: 'tapship-v1.0.0-darwin-universal.zip', arch: 'universal', platform: 'darwin', kind: 'formula' };
+  const arm64 = { name: 'tapship-v1.0.0-darwin-arm64.tar.gz', arch: 'arm64', platform: 'darwin', kind: 'formula' };
+
+  assert.equal(pickPrimaryAsset([arm64, universal]), universal);
+  assert.equal(pickPrimaryAsset([universal, arm64]), universal);
+});
+
+test('pickPrimaryAsset prefers arm64 darwin archives when no universal archive exists', () => {
   const picked = pickPrimaryAsset([
     { name: 'tapship-v1.0.0-linux-x64.tar.gz', arch: 'x64', platform: 'linux', kind: 'formula' },
-    { name: 'tapship-v1.0.0-darwin-universal.zip', arch: 'universal', platform: 'darwin', kind: 'formula' },
+    { name: 'tapship-v1.0.0-darwin-x64.tar.gz', arch: 'x64', platform: 'darwin', kind: 'formula' },
     { name: 'tapship-v1.0.0-darwin-arm64.tar.gz', arch: 'arm64', platform: 'darwin', kind: 'formula' },
   ]);
   assert.equal(picked.name, 'tapship-v1.0.0-darwin-arm64.tar.gz');
