@@ -37,6 +37,9 @@ jobs:
       - name: ReleaseBox readiness check
         run: node .releasebox/bin/releasebox.js check .
       - name: Release notes preview
-        run: node .releasebox/bin/releasebox.js notes . | tee release-notes-preview.md
-      - name: Publish release notes summary
-        run: cat release-notes-preview.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          preview="$RUNNER_TEMP/release-notes-preview.md"
+          node .releasebox/bin/releasebox.js notes . | tee "$preview"
+          cat "$preview" >> "$GITHUB_STEP_SUMMARY"
