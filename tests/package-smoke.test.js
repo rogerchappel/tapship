@@ -26,6 +26,15 @@ test('package smoke validates required tarball paths and its installed public AP
   assert.match(source, /Plan: ready/);
 });
 
+test('package smoke reports missing required tarball entrypoints without touching the checkout', () => {
+  const source = readFileSync(new URL('../scripts/package-smoke.mjs', import.meta.url), 'utf8');
+  assert.match(source, /Package tarball is missing release-candidate files:/);
+  assert.match(source, /for \(const file of missing\) console\.error\(`- \$\{file\}`\)/);
+  assert.match(source, /process\.exit\(1\)/);
+  assert.match(source, /finally \{/);
+  assert.match(source, /rmSync\(tmp, \{ recursive: true, force: true \}\)/);
+});
+
 test('package smoke exits nonzero and reports command failures', () => {
   const source = readFileSync(new URL('../scripts/package-smoke.mjs', import.meta.url), 'utf8');
   assert.match(source, /if \(result\.status !== 0\)/);
