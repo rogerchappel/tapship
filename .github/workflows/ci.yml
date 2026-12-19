@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check
+      - run: npm run syntax:check
       - run: npm run build
       - run: npm run smoke
       - run: bash scripts/validate.sh
