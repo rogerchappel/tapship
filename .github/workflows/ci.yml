@@ -30,4 +30,5 @@ jobs:
       - run: npm run build
       - run: npm run smoke
       - run: bash scripts/validate.sh
+      - run: npm run release:check
       - run: npm run package:smoke
