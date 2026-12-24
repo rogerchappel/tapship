@@ -10,7 +10,8 @@ const CASK_TOKEN = /^[a-z0-9][a-z0-9@+._-]*$/;
 export function validateRelease(release, requestedType = 'all') {
   const errors = [];
   const warnings = [];
-  const source = release.source;
+  const input = release !== null && typeof release === 'object' && !Array.isArray(release) ? release : {};
+  const source = input.source;
   const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
   const requireString = (value, field, { optional = false } = {}) => {
     if (optional && value === undefined) return;
@@ -81,25 +82,29 @@ export function validateRelease(release, requestedType = 'all') {
       }
     });
   }
-  const { formulaAssets, caskAssets } = classifyAssets(release);
+  if (!Array.isArray(input.assets)) errors.push('assets must be an array');
+  const assets = Array.isArray(input.assets) ? input.assets : [];
+  const safeRelease = { ...input, assets: assets.filter((asset => isObject(asset))) };
+  const { formulaAssets, caskAssets } = classifyAssets(safeRelease);
 
-  if (release.schemaVersion === undefined) {
+  if (input.schemaVersion === undefined) {
     errors.push('schemaVersion is required and must be 1');
-  } else if (release.schemaVersion !== 1) {
-    if (Number.isInteger(release.schemaVersion) && release.schemaVersion > 1) {
-      errors.push(`unsupported schemaVersion ${release.schemaVersion}; only schemaVersion 1 is supported`);
+  } else if (input.schemaVersion !== 1) {
+    if (Number.isInteger(input.schemaVersion) && input.schemaVersion > 1) {
+      errors.push(`unsupported schemaVersion ${input.schemaVersion}; only schemaVersion 1 is supported`);
     } else {
       errors.push('schemaVersion must be 1');
     }
   }
-  if (!isObject(release.repo) || typeof release.repo.owner !== 'string' || release.repo.owner.length === 0 || typeof release.repo.name !== 'string' || release.repo.name.length === 0) {
+  if (!isObject(input.repo) || typeof input.repo.owner !== 'string' || input.repo.owner.length === 0 || typeof input.repo.name !== 'string' || input.repo.name.length === 0) {
     errors.push('repo.owner and repo.name are required and must be non-empty strings');
   }
-  if (!release.release.tagName || !SEMVER.test(release.release.tagName)) {
+  if (!input.release?.tagName || typeof input.release.tagName !== 'string' || !SEMVER.test(input.release.tagName)) {
     errors.push('release tagName must be valid SemVer, optionally prefixed with v (for example, v1.2.3-rc.1+build.42)');
   }
 
-  for (const asset of release.assets) {
+  for (const asset of assets) {
+    if (!isObject(asset)) continue;
     if (asset.name && !SAFE_NAME.test(asset.name)) warnings.push(`asset name contains unusual characters: ${asset.name}`);
     if (typeof asset.url !== 'string' || !asset.url.startsWith('https://')) errors.push(`asset missing https url: ${asset.name}`);
     if (!SHA256.test(asset.sha256 ?? '')) errors.push(`asset missing sha256: ${asset.name}`);
@@ -115,7 +120,7 @@ export function validateRelease(release, requestedType = 'all') {
 
   if (formulaAssets[0]) {
     const formula = formulaAssets[0];
-    const expected = `${release.repo?.name ?? ''}-${release.release?.tagName ?? ''}`;
+    const expected = `${input.repo?.name ?? ''}-${input.release?.tagName ?? ''}`;
     if (!formula.name.startsWith(expected)) warnings.push(`formula asset should start with '${expected}'`);
     if (!/(darwin|macos)/.test(formula.name)) warnings.push('formula asset should name a macOS platform');
     if (formula.binary !== undefined && (typeof formula.binary !== 'string' || formula.binary.length === 0)) {
@@ -125,7 +130,7 @@ export function validateRelease(release, requestedType = 'all') {
 
   if (caskAssets[0]) {
     const cask = caskAssets[0];
-    if (!cask.name.startsWith(`${release.repo?.name ?? ''}-${release.release?.tagName ?? ''}`)) warnings.push('cask asset should start with repo-version naming');
+    if (!cask.name.startsWith(`${input.repo?.name ?? ''}-${input.release?.tagName ?? ''}`)) warnings.push('cask asset should start with repo-version naming');
     if (!cask.app && !cask.pkg && !cask.binary) warnings.push('cask asset should declare app, pkg, or binary payload');
   }
 

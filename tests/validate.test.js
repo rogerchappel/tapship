@@ -37,6 +37,23 @@ test('validateRelease blocks missing formula asset when formula requested', () =
   assert.match(validation.errors.join('\n'), /no formula-compatible asset found/);
 });
 
+for (const { name, assets } of [
+  { name: 'missing assets', assets: undefined },
+  { name: 'non-array assets', assets: {} },
+]) {
+  test(`validateRelease returns an error for ${name} without throwing`, () => {
+    const release = normalizeRelease(fixture);
+    if (assets === undefined) delete release.assets;
+    else release.assets = assets;
+
+    const validation = validateRelease(release, 'all');
+
+    assert.equal(validation.ok, false);
+    assert.match(validation.errors.join('\n'), /assets must be an array/);
+    assert.deepEqual(validation.assets, { formulaAssets: [], caskAssets: [] });
+  });
+}
+
 test('validateRelease rejects invalid schema version', () => {
   const broken = normalizeRelease({ ...fixture, schemaVersion: 0 });
   const validation = validateRelease(broken, 'all');
